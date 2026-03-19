@@ -70,6 +70,9 @@ export default function Home() {
           <p className="text-sm font-semibold uppercase tracking-[0.18em] text-zinc-500">
             Todo Planner
           </p>
+          <p className="text-xs font-medium uppercase tracking-[0.14em] text-emerald-700">
+            Preview branch: feature-test
+          </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Список завдань на сьогодні
           </h1>
