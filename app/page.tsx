@@ -1,64 +1,159 @@
-import Image from "next/image";
+"use client";
+
+import { useMemo, useState } from "react";
+
+type Todo = {
+  id: number;
+  title: string;
+  done: boolean;
+};
+
+type Filter = "all" | "active" | "done";
 
 export default function Home() {
+  const [input, setInput] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [todos, setTodos] = useState<Todo[]>([
+    { id: 1, title: "Підготувати структуру проєкту", done: true },
+    { id: 2, title: "Налаштувати ESLint та Prettier", done: false },
+    { id: 3, title: "Зробити першу TODO-апку", done: false },
+  ]);
+
+  const filteredTodos = useMemo(() => {
+    if (filter === "active") {
+      return todos.filter((todo) => !todo.done);
+    }
+    if (filter === "done") {
+      return todos.filter((todo) => todo.done);
+    }
+    return todos;
+  }, [filter, todos]);
+
+  const activeCount = useMemo(
+    () => todos.filter((todo) => !todo.done).length,
+    [todos],
+  );
+
+  const addTodo = () => {
+    const title = input.trim();
+    if (!title) {
+      return;
+    }
+
+    setTodos((prev) => [
+      { id: Date.now(), title, done: false },
+      ...prev,
+    ]);
+    setInput("");
+  };
+
+  const toggleTodo = (id: number) => {
+    setTodos((prev) =>
+      prev.map((todo) =>
+        todo.id === id ? { ...todo, done: !todo.done } : todo,
+      ),
+    );
+  };
+
+  const removeTodo = (id: number) => {
+    setTodos((prev) => prev.filter((todo) => todo.id !== id));
+  };
+
+  const clearDone = () => {
+    setTodos((prev) => prev.filter((todo) => !todo.done));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="min-h-screen bg-[linear-gradient(180deg,#f5efe4_0%,#e6ecf6_50%,#dbe7d4_100%)] px-4 py-10 text-zinc-900">
+      <main className="mx-auto w-full max-w-2xl rounded-3xl border border-zinc-900/10 bg-white/85 p-6 shadow-[0_20px_80px_-30px_rgba(0,0,0,0.35)] backdrop-blur sm:p-8">
+        <header className="mb-6 flex flex-col gap-2">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-zinc-500">
+            Todo Planner
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Список завдань на сьогодні
+          </h1>
+          <p className="text-zinc-600">
+            Активних задач: <span className="font-semibold">{activeCount}</span>
+          </p>
+        </header>
+
+        <section className="mb-6 flex gap-2">
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                addTodo();
+              }
+            }}
+            placeholder="Додайте нове завдання..."
+            className="w-full rounded-2xl border border-zinc-300 bg-white px-4 py-3 outline-none transition focus:border-zinc-700"
+          />
+          <button
+            onClick={addTodo}
+            className="rounded-2xl bg-zinc-900 px-5 py-3 font-medium text-white transition hover:bg-zinc-700"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Додати
+          </button>
+        </section>
+
+        <section className="mb-4 flex flex-wrap gap-2">
+          {(["all", "active", "done"] as const).map((value) => (
+            <button
+              key={value}
+              onClick={() => setFilter(value)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+                filter === value
+                  ? "bg-zinc-900 text-white"
+                  : "bg-zinc-200/70 text-zinc-700 hover:bg-zinc-300"
+              }`}
+            >
+              {value === "all" && "Усі"}
+              {value === "active" && "Активні"}
+              {value === "done" && "Виконані"}
+            </button>
+          ))}
+          <button
+            onClick={clearDone}
+            className="ml-auto rounded-full border border-zinc-300 px-4 py-1.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100"
           >
-            Documentation
-          </a>
-        </div>
+            Очистити виконані
+          </button>
+        </section>
+
+        <ul className="space-y-3">
+          {filteredTodos.length === 0 && (
+            <li className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-4 py-8 text-center text-zinc-500">
+              Немає завдань у цьому фільтрі.
+            </li>
+          )}
+
+          {filteredTodos.map((todo) => (
+            <li
+              key={todo.id}
+              className="flex items-center gap-3 rounded-2xl border border-zinc-200 bg-white px-4 py-3"
+            >
+              <input
+                type="checkbox"
+                checked={todo.done}
+                onChange={() => toggleTodo(todo.id)}
+                className="h-5 w-5 cursor-pointer accent-zinc-900"
+              />
+              <span
+                className={`flex-1 ${todo.done ? "text-zinc-400 line-through" : "text-zinc-800"}`}
+              >
+                {todo.title}
+              </span>
+              <button
+                onClick={() => removeTodo(todo.id)}
+                className="rounded-lg px-3 py-1.5 text-sm text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-800"
+              >
+                Видалити
+              </button>
+            </li>
+          ))}
+        </ul>
       </main>
     </div>
   );
